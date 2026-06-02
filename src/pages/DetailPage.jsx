@@ -6,34 +6,6 @@ import TagBadge from '../components/TagBadge';
 
 const STATUS_CYCLE = ['unread', 'reading', 'done'];
 
-// PDF 内嵌预览组件（直接用后端 URL）
-function PdfPreview({ paperId }) {
-  const [expanded, setExpanded] = useState(false);
-  const pdfUrl = `/api/papers/${paperId}/pdf`;
-
-  return (
-    <div>
-      <button
-        className="btn btn-ghost"
-        style={{ fontSize: '13px', marginBottom: '8px' }}
-        onClick={() => setExpanded(!expanded)}
-      >
-        {expanded ? '▾ 收起 PDF' : '▸ 查看 PDF'}
-      </button>
-
-      {expanded && (
-        <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-          <iframe
-            src={pdfUrl}
-            style={{ width: '100%', height: '600px', border: 'none', display: 'block' }}
-            title="PDF 预览"
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function DetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -150,11 +122,13 @@ export default function DetailPage() {
         </div>
       )}
 
-      {/* PDF 预览（存储在 IndexedDB 中的） */}
+      {/* PDF 阅读 */}
       {paper.hasPdf && (
         <>
           <hr className="divider" />
-          <PdfPreview paperId={id} />
+          <Link to={`/paper/${id}/read`} className="btn btn-primary" style={{ fontSize: '14px', display: 'inline-flex', alignItems: 'center', gap: '6px', textDecoration: 'none', color: '#fff', padding: '10px 20px' }}>
+            📖 阅读 PDF
+          </Link>
         </>
       )}
 

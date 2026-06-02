@@ -5,6 +5,7 @@ import PaperCard from '../components/PaperCard';
 import SearchBar from '../components/SearchBar';
 import TagBadge from '../components/TagBadge';
 import EmptyState from '../components/EmptyState';
+import FolderImportModal from '../components/FolderImport/FolderImportModal';
 
 const STATUS_OPTIONS = [
   { value: '', label: '全部' },
@@ -29,13 +30,14 @@ export default function ListPage() {
 
   // 用防抖后的值传给 usePapers
   const [searchQuery, setSearchQuery] = useState('');
+  const [showFolderImport, setShowFolderImport] = useState(false);
 
   const filters = {};
   if (searchQuery) filters.q = searchQuery;
   if (statusFilter) filters.status = statusFilter;
   if (activeTag) filters.tag = activeTag;
 
-  const { papers, allTags, loading } = usePapers(filters);
+  const { papers, allTags, loading, fetchPapers } = usePapers(filters);
 
   function handleExport() {
     const blob = new Blob([JSON.stringify(papers, null, 2)], { type: 'application/json' });
@@ -58,9 +60,14 @@ export default function ListPage() {
           </span>
         </h1>
         {papers.length > 0 && (
-          <button className="btn btn-ghost" onClick={handleExport} style={{ fontSize: '13px' }}>
-            导出备份
-          </button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button className="btn btn-ghost" onClick={() => setShowFolderImport(true)} style={{ fontSize: '13px' }}>
+              📁 导入文件夹
+            </button>
+            <button className="btn btn-ghost" onClick={handleExport} style={{ fontSize: '13px' }}>
+              导出备份
+            </button>
+          </div>
         )}
       </div>
 
@@ -127,6 +134,14 @@ export default function ListPage() {
 
       {/* 悬浮新增按钮 */}
       <Link to="/add" className="fab" title="新增文献">+</Link>
+
+      {/* 文件夹导入弹窗 */}
+      {showFolderImport && (
+        <FolderImportModal
+          onClose={() => setShowFolderImport(false)}
+          onImported={() => fetchPapers()}
+        />
+      )}
     </div>
   );
 }
