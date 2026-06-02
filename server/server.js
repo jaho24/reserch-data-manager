@@ -67,7 +67,6 @@ function createTables() {
       FOREIGN KEY (paper_id) REFERENCES papers(id) ON DELETE CASCADE
     )
   `);
-}
 
   // 数据库迁移：新增字段（如果不存在）
   try { db.run('ALTER TABLE papers ADD COLUMN doi TEXT DEFAULT \'\''); } catch {}
